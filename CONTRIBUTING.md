@@ -37,8 +37,8 @@ Open an issue and include:
 | `Minimap.lua` | The minimap button, its menu, the AddOns menu entry, and grouping the collection's minimap buttons |
 | `Slash.lua` | `/zul` |
 | `Media/Icon.tga` | The addon's icon in the game's AddOns list (64×64, 32-bit TGA) |
-| `Media/Portrait.tga` | The `/zul` window's portrait (128×128, the logo at 80% on its own background) |
-| `Media/Minimap.tga` | The minimap button's icon (64×64, the logo at 85%: the ring hides the edges) |
+| `Media/Portrait.tga` | The `/zul` window's portrait (128×128, the logo at 62% on its own background) |
+| `Media/Minimap.tga` | The minimap button's icon (64×64, the logo at 70%: the ring hides the edges) |
 
 ## How it works
 

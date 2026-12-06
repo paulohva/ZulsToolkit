@@ -10,10 +10,10 @@ manual-changelog:
 # (.github/workflows/release.yml), so the CurseForge app offers them with the toolkit
 optional-dependencies:
   - turn-in-totals
-  - keep-tracking
+  - keeptracking
   - demongrimoire
   - foreversurvivalbuffs
-  - spellbook-refresh
+  - refine
 
 ignore:
   - .github
