@@ -1,0 +1,23 @@
+## Interface: 16001
+## Title: Zul's Toolkit
+## Notes: A set of small quality-of-life addons in one window: see which you have, turn them on or off, open their windows and options. /zul
+## Notes-ptBR: Um conjunto de pequenos addons de qualidade de vida numa só janela: veja quais você tem, ligue ou desligue, abra as janelas e opções de cada um. /zul
+## Author: zul_moletom
+## Version: @project-version@
+## X-License: MIT
+## X-Website: https://github.com/paulohva/ZulsToolkit
+## X-Curse-Project-ID: 1857154
+## OptionalDeps: TurnInTotals, KeepTracking, DemonGrimoire, ForeverSurvivalBuffs, Refine
+## SavedVariables: ZulsToolkitDB
+## IconTexture: Interface\AddOns\ZulsToolkit\Media\Icon
+## AddonCompartmentFunc: ZulsToolkit_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: ZulsToolkit_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: ZulsToolkit_OnAddonCompartmentLeave
+
+Locales.lua
+Core.lua
+Collection.lua
+Panel.lua
+Options.lua
+Minimap.lua
+Slash.lua

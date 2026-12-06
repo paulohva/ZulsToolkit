@@ -1,0 +1,52 @@
+# Zul's Toolkit
+
+A small addon for **WoW: Forever**: a set of five small quality-of-life addons, gathered in one window.
+
+| Addon | What it does | Its command |
+|---|---|---|
+| **Turn-in Totals** | XP and gold of the quests ready to turn in, above the quest log | `/tit` |
+| **Keep Tracking** | Keeps the tracking you choose (Find Herbs, Find Minerals...) on | `/ktr` |
+| **DemonGrimoire** | Every demon's spells and ranks, without summoning them | `/dg` |
+| **ForeverSurvivalBuffs** | Reminds you of the buffs you're missing | `/fsb` |
+| **Refine** | A spellbook button that puts the highest rank of each spell on your bars | `/refine` |
+
+On CurseForge they're the toolkit's optional dependencies: the CurseForge app offers them when you
+install the toolkit. Each one is still its own addon and works without the toolkit.
+
+## In the game
+
+- **`/zul`** opens the collection's window: each addon with its version and state (on, off, not
+  installed). The check box turns it on or off for this character (on the next `/reload`: a
+  **Reload** button shows up), **Open** and **Options** open its window and its options. An addon
+  that isn't installed gets a **CurseForge** button with its link to copy.
+- **Shortcuts**: `/zul <addon> ...` is the addon's own command: `/zul ktr options` = `/ktr options`,
+  `/zul fsb unlock` = `/fsb unlock`.
+- **Minimap button**: left-click opens the collection, right-click a menu with each addon's window
+  and options. Drag it around the minimap.
+- **Options** (Options > AddOns > Zul's Toolkit, or `/zul options`): show the minimap button,
+  **group the collection's minimap buttons** (their buttons turn invisible and the toolkit's opens
+  them all; their own settings don't change, so unticking it brings them back), and a button to
+  each addon's options.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `/zul` | Open the collection's window |
+| `/zul list` | Print the collection in the chat: version, state, command or link |
+| `/zul <tit\|ktr\|dg\|fsb\|refine> ...` | The same as the addon's own command |
+| `/zul options` | Open the toolkit's options |
+| `/zul minimap` | Show or hide the minimap button |
+| `/zul diag` | What the toolkit sees (for bug reports) |
+
+## Install
+
+Extract the `ZulsToolkit` folder into `World of Warcraft\_forever_\Interface\AddOns\`.
+
+## Languages
+
+English and Português (Brasil).
+
+## License
+
+[MIT](LICENSE)
