@@ -1,0 +1,26 @@
+package-as: ZulsToolkit
+
+enable-nolib-creation: no
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+# the collection: CurseForge slugs, sent as optional dependencies with each upload
+# (.github/workflows/release.yml), so the CurseForge app offers them with the toolkit
+optional-dependencies:
+  - turn-in-totals
+  - keep-tracking
+  - demongrimoire
+  - foreversurvivalbuffs
+  - spellbook-refresh
+
+ignore:
+  - .github
+  - .gitignore
+  - .gitattributes
+  - .editorconfig
+  - .pkgmeta
+  - CONTRIBUTING.md
+  - CHANGELOG.md
+  - README.md
