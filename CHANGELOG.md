@@ -2,6 +2,15 @@
 
 All notable changes to Zul's Toolkit are listed here.
 
+## 1.1.0
+
+- The collection's options pages under Options > AddOns > Zul's Toolkit: Turn-in Totals, Keep
+  Tracking and ForeverSurvivalBuffs put theirs there from their next versions (without the toolkit,
+  each keeps its own page). The toolkit's page keeps the minimap options and a button to the
+  DemonGrimoire and Refine windows.
+- In the game's AddOns list, the toolkit and the collection are listed together under
+  "Zul's Toolkit".
+
 ## 1.0.0
 
 - First release: a set of five small quality-of-life addons, gathered in one window. Turn-in Totals,

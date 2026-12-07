@@ -1,8 +1,13 @@
 --------------------------------------------------------------------------------
 -- Options > AddOns > Zul's Toolkit: the minimap button, grouping the
--- collection's minimap buttons, and one line per installed addon with a
--- button to its options (or its window). Each addon keeps its own options
--- page: the toolkit only opens it.
+-- collection's minimap buttons, and a button to the window of each installed
+-- addon that has no options page (DemonGrimoire, Refine).
+--
+-- The category is made as this file loads and shared as the global
+-- ZulsToolkit_SettingsCategory: the collection's addons that have options put
+-- their page under it when they find it (each has "## OptionalDeps:
+-- ZulsToolkit", so the toolkit loads first), and on their own otherwise. The
+-- toolkit's own controls are added on login, once its saved data is read.
 -- Nothing here adds search tags or key binding rows: built from addon code
 -- they taint the Options search (a lesson from Old Friends List).
 --------------------------------------------------------------------------------
@@ -36,10 +41,19 @@ local function AddButton(layout, name, buttonText, onClick, tooltip)
 	layout:AddInitializer(CreateSettingsButtonInitializer(name, buttonText, onClick, tooltip, false))
 end
 
-local function Build()
+local layout
+
+-- the category, empty, right away
+local function Register()
 	if not (Settings and Settings.RegisterVerticalLayoutCategory and Settings.RegisterAddOnCategory) then return end
-	local layout
 	category, layout = Settings.RegisterVerticalLayoutCategory(ns.NAME)
+	Settings.RegisterAddOnCategory(category)
+	ZulsToolkit_SettingsCategory = category
+end
+pcall(Register)
+
+local function Build()
+	if not (category and layout) then return end
 	local db = ns.db
 
 	-- each piece on its own, so one API difference doesn't take the whole panel down
@@ -60,22 +74,17 @@ local function Build()
 		false,
 		function() return db.groupButtons end, function(value) ns.Minimap.SetGrouped(value) end)
 
-	-- the installed addons, in the collection's order
+	-- the installed addons without an options page (the others are pages under this one)
 	local any = false
 	for _, entry in ipairs(Collection) do
-		local state = Collection.State(entry)
-		if state.loaded then
+		if entry.options == nil and entry.open ~= nil and Collection.State(entry).loaded then
 			if not any then
-				Try(AddHeader, layout, L["Each addon's options"])
+				Try(AddHeader, layout, L["Each addon's window"])
 				any = true
 			end
-			local action = entry.options ~= nil and "Options" or "Open"
-			Try(AddButton, layout, entry.title, action == "Options" and L["Options"] or L["Open"],
-				function() Collection.Do(action, entry) end, entry.what)
+			Try(AddButton, layout, entry.title, L["Open"], function() Collection.Do("Open", entry) end, entry.what)
 		end
 	end
-
-	Settings.RegisterAddOnCategory(category)
 end
 
 ns.Listen("LOGIN", function() pcall(Build) end)
