@@ -26,7 +26,10 @@ install the toolkit. Each one is still its own addon and works without the toolk
 - **Options** (Options > AddOns > Zul's Toolkit, or `/zul options`): show the minimap button,
   **group the collection's minimap buttons** (their buttons turn invisible and the toolkit's opens
   them all; their own settings don't change, so unticking it brings them back), and a button to
-  each addon's options.
+  the DemonGrimoire and Refine windows.
+- **The collection's options in one place**: Turn-in Totals, Keep Tracking and ForeverSurvivalBuffs
+  (from their versions with Zul's Toolkit support) put their options pages under Options > AddOns >
+  Zul's Toolkit. Without the toolkit, each keeps its own page as before.
 
 ## Commands
 

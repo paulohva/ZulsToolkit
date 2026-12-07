@@ -45,8 +45,12 @@ Open an issue and include:
 - **The toolkit never changes the addons of the collection.** It reads their state with the game's
   AddOns API (`C_AddOns`), opens their windows and options by calling their own slash commands
   (`SlashCmdList`), and turns them on or off in this character's AddOns list (on the next `/reload`).
-- Adding an addon to the collection: a new entry in `Collection.lua`, its folder in the `.toc`'s
-  `OptionalDeps`, and its CurseForge slug under `optional-dependencies` in `.pkgmeta`.
+- Adding an addon to the collection: a new entry in `Collection.lua` and its CurseForge slug under
+  `optional-dependencies` in `.pkgmeta`.
+- **Options pages:** the toolkit makes its options category as it loads and shares it as the global
+  `ZulsToolkit_SettingsCategory`. An addon of the collection that has options puts its page under it
+  (`Settings.RegisterVerticalLayoutSubcategory`) when the global is there, and on its own otherwise;
+  it has `## OptionalDeps: ZulsToolkit` so the toolkit loads first. None of them needs the toolkit.
 - If an addon of the collection renames its slash command or the arguments the toolkit passes
   (`options`, `ignored`...), the toolkit says so in the chat instead of failing: update its entry.
 - Grouping the minimap buttons sets their alpha to 0 and turns their mouse off; they're never hidden,
