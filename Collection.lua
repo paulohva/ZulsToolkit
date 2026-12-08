@@ -12,7 +12,6 @@
 --   options  : what to pass to open its options (nil: no options page)
 --   minimap  : global names of its minimap buttons (grouped by the toolkit's)
 --   slug     : its CurseForge slug
---   icon     : a game icon to show while it isn't installed (installed, its .toc's IconTexture)
 --   what     : one line about it
 --------------------------------------------------------------------------------
 
@@ -28,7 +27,6 @@ local Collection = {
 		slash = "TURNINTOTALS",
 		options = "",
 		slug = "turn-in-totals",
-		icon = "Interface\\Icons\\INV_Misc_Coin_02",
 		what = L["XP and gold of the quests ready to turn in, above the quest log."],
 	},
 	{
@@ -40,7 +38,6 @@ local Collection = {
 		open = "",
 		options = "options",
 		slug = "keeptracking",
-		icon = "Interface\\Icons\\INV_Misc_Flower_02",
 		what = L["Keeps the tracking you choose (Find Herbs, Find Minerals...) on."],
 	},
 	{
@@ -51,7 +48,6 @@ local Collection = {
 		slash = "DEMONGRIMOIRE",
 		open = "",
 		slug = "demongrimoire",
-		icon = "Interface\\Icons\\INV_Misc_Book_06",
 		what = L["Every demon's spells and ranks, without summoning them."],
 	},
 	{
@@ -64,7 +60,6 @@ local Collection = {
 		options = "options",
 		minimap = { "ForeverSurvivalBuffsMinimapButton" },
 		slug = "foreversurvivalbuffs",
-		icon = "Interface\\Icons\\INV_Misc_Food_02",
 		what = L["Reminds you of the buffs you're missing: Well Fed, camp, class buffs..."],
 	},
 	{
@@ -75,7 +70,6 @@ local Collection = {
 		slash = "REFINE",
 		open = "ignored",
 		slug = "refine",
-		icon = "Interface\\Icons\\INV_Misc_Book_09",
 		what = L["A spellbook button that puts the highest rank of each spell on your bars."],
 	},
 }
@@ -92,8 +86,11 @@ function Collection.URL(entry)
 	return "https://www.curseforge.com/wow/addons/" .. entry.slug
 end
 
+-- the addon's icon, from the toolkit's own copy (Media/Collection/<addon>.tga, the same as
+-- the addon's Media/Icon.tga): shown whether it's installed or not, and still there when its
+-- folder goes away with the game open. When an addon's icon changes, copy it here too.
 function Collection.Icon(entry)
-	return ns.AddOns.Metadata(entry.addon, "IconTexture") or entry.icon
+	return "Interface\\AddOns\\ZulsToolkit\\Media\\Collection\\" .. entry.addon
 end
 
 function Collection.State(entry)

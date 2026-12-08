@@ -18,7 +18,7 @@ install the toolkit. Each one is still its own addon and works without the toolk
 - **`/zul`** opens the collection's window: each addon with its version and state (on, off, not
   installed). The check box turns it on or off for this character (on the next `/reload`: a
   **Reload** button shows up), **Open** and **Options** open its window and its options. An addon
-  that isn't installed gets a **CurseForge** button with its link to copy.
+  that isn't installed shows dimmed, with a note that the CurseForge app installs it.
 - **Shortcuts**: `/zul <addon> ...` is the addon's own command: `/zul ktr options` = `/ktr options`,
   `/zul fsb unlock` = `/fsb unlock`.
 - **Minimap button**: left-click opens the collection, right-click a menu with each addon's window
