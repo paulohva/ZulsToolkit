@@ -2,7 +2,8 @@
 -- The collection's window (/zul, the minimap button, the AddOns menu): one row
 -- per addon with its icon, name, version and state, a check box to turn it on
 -- or off for this character, and buttons to open its window and options. An
--- addon that isn't installed gets a CurseForge button that shows its link.
+-- addon that isn't installed shows dimmed, with nothing to click: a notice says
+-- so, and that the CurseForge app installs it.
 --------------------------------------------------------------------------------
 
 local _, ns = ...
@@ -24,7 +25,7 @@ local footer = {}
 
 -- the state line of a row, coloured
 local function StateText(state)
-	if not state.exists then return RED .. L["Not installed"] .. "|r" end
+	if not state.exists then return GREY .. L["Not installed"] .. "|r" end
 	if state.loaded and state.enabled then return GREEN .. L["On"] .. "|r" end
 	if state.loaded then return ORANGE .. L["Turns off on the next /reload"] .. "|r" end
 	if not state.enabled then return GREY .. L["Off"] .. "|r" end
@@ -43,17 +44,6 @@ local function SmallButton(parent, text, onClick)
 	return b
 end
 
-local function ShowLink(entry)
-	local box = footer.link
-	box.label:SetText(L["%s on CurseForge (Ctrl+C to copy):"]:format(entry.title))
-	box:SetText(Collection.URL(entry))
-	box.url = box:GetText()
-	box:Show()
-	box:SetFocus()
-	box:HighlightText()
-	Panel.Refresh()
-end
-
 local function Row(i)
 	if rows[i] then return rows[i] end
 	local inset = window.Inset or window
@@ -66,7 +56,7 @@ local function Row(i)
 	row.Icon:SetSize(38, 38)
 	row.Icon:SetPoint("LEFT", row, "LEFT", 2, 0)
 
-	-- fixed columns, whatever the addon has: check box, Open, Options (or CurseForge)
+	-- fixed columns, whatever the addon has: check box, Open, Options
 	row.Options = SmallButton(row, L["Options"], function(self)
 		window:Hide()
 		Collection.Do("Options", self:GetParent().entry)
@@ -77,8 +67,11 @@ local function Row(i)
 		Collection.Do("Open", self:GetParent().entry)
 	end)
 	row.Open:SetPoint("RIGHT", row, "RIGHT", -(BUTTON_WIDTH + 4), 0)
-	row.Get = SmallButton(row, "CurseForge", function(self) ShowLink(self:GetParent().entry) end)
-	row.Get:SetPoint("RIGHT", row, "RIGHT", 0, 0)
+	-- not installed: where the buttons would be, how to get it
+	row.Missing = row:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+	row.Missing:SetPoint("RIGHT", row, "RIGHT", -4, 0)
+	row.Missing:SetJustifyH("RIGHT")
+	row.Missing:SetText(L["Install it with the CurseForge app"])
 
 	row.Check = CreateFrame("CheckButton", nil, row, "UICheckButtonTemplate")
 	row.Check:SetSize(26, 26)
@@ -120,7 +113,11 @@ local function Row(i)
 		GameTooltip:AddLine(entry.title, 1, 1, 1)
 		GameTooltip:AddLine(ns.AddOns.Metadata(entry.addon, "Notes") or entry.what, nil, nil, nil, true)
 		GameTooltip:AddLine(" ")
-		GameTooltip:AddLine(L["Command: %s"]:format(entry.command), 0.5, 0.8, 1)
+		if Collection.State(entry).exists then
+			GameTooltip:AddLine(L["Command: %s"]:format(entry.command), 0.5, 0.8, 1)
+		else
+			GameTooltip:AddLine(L["Not installed: in the CurseForge app, it comes with Zul's Toolkit (or search for its name)."], 1, 0.82, 0, true)
+		end
 		GameTooltip:Show()
 	end)
 	row:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -141,6 +138,9 @@ function Panel.Refresh()
 		row:SetPoint("RIGHT", inset, "RIGHT", -6, 0)
 		row.Icon:SetTexture(Collection.Icon(entry))
 		row.Icon:SetDesaturated(not state.loaded)
+		-- not installed: the whole row dimmed, the notice instead of the buttons
+		row:SetAlpha(state.exists and 1 or 0.6)
+		row.Missing:SetShown(not state.exists)
 		row.Title:SetText(entry.title)
 		row.Version:SetText(state.version or "")
 		row.What:SetText(entry.what)
@@ -149,12 +149,11 @@ function Panel.Refresh()
 		row.Check:SetChecked(state.enabled and true or false)
 		row.Open:SetShown(state.loaded and entry.open ~= nil)
 		row.Options:SetShown(state.loaded and entry.options ~= nil)
-		row.Get:SetShown(not state.exists)
 		row:Show()
 		anyReload = anyReload or ns.AddOns.NeedsReload(state)
 	end
 
-	-- below the list: the reload button when something changes on /reload, the link box when asked
+	-- below the list: the reload button when something changes on /reload
 	local y = -4 - #Collection * ROW_HEIGHT - 6
 	footer.reload:SetShown(anyReload)
 	if anyReload then
@@ -164,17 +163,6 @@ function Panel.Refresh()
 		y = y - 30
 	else
 		footer.reloadText:Hide()
-	end
-	if footer.link:IsShown() then
-		footer.link.label:ClearAllPoints()
-		footer.link.label:SetPoint("TOPLEFT", inset, "TOPLEFT", 12, y)
-		footer.link:ClearAllPoints()
-		footer.link:SetPoint("TOPLEFT", footer.link.label, "BOTTOMLEFT", 4, -4)
-		footer.link:SetPoint("RIGHT", inset, "RIGHT", -12, 0)
-		footer.link.label:Show()
-		y = y - 44
-	else
-		footer.link.label:Hide()
 	end
 	-- title bar and help line above the list (the inset starts ~64 below the top), a border below it
 	window:SetHeight(64 + 8 - y)
@@ -186,24 +174,6 @@ local function BuildFooter(inset)
 	footer.reloadText = inset:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
 	footer.reloadText:SetPoint("RIGHT", footer.reload, "LEFT", -8, 0)
 	footer.reloadText:SetText(L["Changes take effect on the next /reload."])
-
-	local box = CreateFrame("EditBox", nil, inset, "InputBoxTemplate")
-	box:SetHeight(20)
-	box:SetAutoFocus(false)
-	box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
-	box:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
-	-- read only: whatever is typed, the link comes back
-	box:SetScript("OnTextChanged", function(self, user)
-		if user and self.url then
-			self:SetText(self.url)
-			self:HighlightText()
-		end
-	end)
-	box:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
-	box.label = inset:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
-	box.label:SetJustifyH("LEFT")
-	box:Hide()
-	footer.link = box
 end
 
 local function Build()
@@ -274,7 +244,6 @@ local function Build()
 
 	BuildFooter(window.Inset or window)
 	window:SetScript("OnShow", Panel.Refresh)
-	window:SetScript("OnHide", function() footer.link:Hide() end)
 	tinsert(UISpecialFrames, "ZulsToolkitFrame")
 	window:Hide()
 end

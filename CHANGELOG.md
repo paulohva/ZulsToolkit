@@ -2,6 +2,13 @@
 
 All notable changes to Zul's Toolkit are listed here.
 
+## 1.2.0
+
+- An addon of the collection that isn't installed shows dimmed in the window, with its own icon and
+  a note that the CurseForge app installs it (no more CurseForge button and link box).
+- Each addon's icon comes with the toolkit, so the window shows it even for an addon that isn't
+  installed, or that was removed with the game open.
+
 ## 1.1.0
 
 - The collection's options pages under Options > AddOns > Zul's Toolkit: Turn-in Totals, Keep
