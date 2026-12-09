@@ -13,6 +13,8 @@
 --   minimap  : global names of its minimap buttons (grouped by the toolkit's)
 --   slug     : its CurseForge slug
 --   what     : one line about it
+--   unlisted : not published yet: in the lists only when it's installed, with its line
+--              (Notes) and icon (IconTexture) from its own .toc
 --------------------------------------------------------------------------------
 
 local _, ns = ...
@@ -72,8 +74,31 @@ local Collection = {
 		slug = "refine",
 		what = L["A spellbook button that puts the highest rank of each spell on your bars."],
 	},
+	{
+		addon = "GoldGuide",
+		title = "GoldGuide",
+		short = "gg",
+		command = "/gg",
+		slash = "GOLDGUIDE",
+		open = "",
+		options = "opcoes",
+		minimap = { "GoldGuideMinimapButton" },
+		unlisted = true,
+	},
 }
 ns.Collection = Collection
+
+-- an unlisted addon that isn't installed isn't in the collection at all
+for i = #Collection, 1, -1 do
+	local entry = Collection[i]
+	if entry.unlisted then
+		if ns.AddOns.Exists(entry.addon) then
+			entry.what = ns.AddOns.Metadata(entry.addon, "Notes") or ""
+		else
+			table.remove(Collection, i)
+		end
+	end
+end
 
 local byShort = {}
 for _, entry in ipairs(Collection) do byShort[entry.short] = entry end
@@ -90,6 +115,9 @@ end
 -- the addon's Media/Icon.tga): shown whether it's installed or not, and still there when its
 -- folder goes away with the game open. When an addon's icon changes, copy it here too.
 function Collection.Icon(entry)
+	if entry.unlisted then
+		return ns.AddOns.Metadata(entry.addon, "IconTexture") or "Interface\\Icons\\INV_Misc_QuestionMark"
+	end
 	return "Interface\\AddOns\\ZulsToolkit\\Media\\Collection\\" .. entry.addon
 end
 
