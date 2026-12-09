@@ -2,6 +2,14 @@
 
 All notable changes to Zul's Toolkit are listed here.
 
+## 1.3.0
+
+- The minimap button opens a bar beside it, with an icon for each addon of the collection that is
+  on: left-click on an icon opens the addon, right-click its options. The bar closes after a click,
+  on Escape, or with another click on the button.
+- Right-click on the minimap button opens the toolkit's options (the menu is gone). The
+  collection's window is on `/zul`, in the options, and in the game's AddOns menu by the minimap.
+
 ## 1.2.2
 
 - Small fixes.
