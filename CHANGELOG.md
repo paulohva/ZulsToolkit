@@ -2,6 +2,10 @@
 
 All notable changes to Zul's Toolkit are listed here.
 
+## 1.3.1
+
+- Same as 1.3.0: published again, the 1.3.0 file didn't go through on CurseForge.
+
 ## 1.3.0
 
 - The minimap button opens a bar beside it, with an icon for each addon of the collection that is
