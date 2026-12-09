@@ -59,6 +59,7 @@ end
 -- closes after a click, on Escape, or with another click on the button.
 --------------------------------------------------------------------------------
 
+-- sizes in pixels: each icon, the space between icons, the margin inside the bar's border
 local BAR_ICON, BAR_GAP, BAR_PAD = 28, 5, 7
 local bar
 local barIcons = {}
