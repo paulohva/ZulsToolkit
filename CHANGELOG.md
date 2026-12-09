@@ -2,6 +2,10 @@
 
 All notable changes to Zul's Toolkit are listed here.
 
+## 1.2.2
+
+- Small fixes.
+
 ## 1.2.1
 
 - Small internal improvements.
