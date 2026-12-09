@@ -21,12 +21,14 @@ install the toolkit. Each one is still its own addon and works without the toolk
   that isn't installed shows dimmed, with a note that the CurseForge app installs it.
 - **Shortcuts**: `/zul <addon> ...` is the addon's own command: `/zul ktr options` = `/ktr options`,
   `/zul fsb unlock` = `/fsb unlock`.
-- **Minimap button**: left-click opens the collection, right-click a menu with each addon's window
-  and options. Drag it around the minimap.
+- **Minimap button**: left-click opens a bar beside it with an icon for each addon of the collection
+  that is on (left-click on an icon opens the addon, right-click its options); right-click opens
+  the toolkit's options. Drag it around the minimap. In the game's AddOns menu by the minimap,
+  left-click opens the collection's window.
 - **Options** (Options > AddOns > Zul's Toolkit, or `/zul options`): show the minimap button,
-  **group the collection's minimap buttons** (their buttons turn invisible and the toolkit's opens
-  them all; their own settings don't change, so unticking it brings them back), and a button to
-  the DemonGrimoire and Refine windows.
+  **group the collection's minimap buttons** (their buttons turn invisible and the toolkit's bar
+  opens them all; their own settings don't change, so unticking it brings them back), and a button
+  to the DemonGrimoire and Refine windows.
 - **The collection's options in one place**: Turn-in Totals, Keep Tracking and ForeverSurvivalBuffs
   (from their versions with Zul's Toolkit support) put their options pages under Options > AddOns >
   Zul's Toolkit. Without the toolkit, each keeps its own page as before.

@@ -67,10 +67,10 @@ local function Build()
 
 	Try(AddHeader, layout, L["Minimap"])
 	Try(AddCheckbox, "minimap", L["Show minimap button"],
-		L["Left-click opens the collection, right-click a menu with each addon's window and options."], true,
+		L["Left-click opens a bar with the collection's addons (left-click on one opens it, right-click its options); right-click opens these options."], true,
 		function() return not db.minimapHidden end, function(value) ns.Minimap.SetShown(value, true) end)
 	Try(AddCheckbox, "groupButtons", L["Group the collection's minimap buttons"],
-		L["Hides the minimap buttons of the collection's addons (ForeverSurvivalBuffs has one): the toolkit's button opens them all. Their own settings don't change: untick this and their buttons come back."],
+		L["Hides the minimap buttons of the collection's addons (ForeverSurvivalBuffs and GoldGuide have one): the toolkit's bar opens them all. Their own settings don't change: untick this and their buttons come back."],
 		false,
 		function() return db.groupButtons end, function(value) ns.Minimap.SetGrouped(value) end)
 

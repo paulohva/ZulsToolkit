@@ -1,8 +1,9 @@
 --------------------------------------------------------------------------------
--- Minimap button: left-click opens the collection, right-click a menu with
--- each installed addon's window and options, drag to move it around the
--- minimap. /zul minimap shows or hides it. The same two clicks work from the
--- game's AddOns menu (addon compartment).
+-- Minimap button: left-click opens the bar with the collection's addons,
+-- right-click the toolkit's options, drag to move it around the minimap.
+-- /zul minimap shows or hides it. In the game's AddOns menu (addon
+-- compartment), left-click opens the collection's window, right-click the
+-- options.
 --
 -- Grouping: with "Group the collection's minimap buttons" on, the minimap
 -- buttons of the collection's addons are made invisible and unclickable (alpha
@@ -40,35 +41,123 @@ local function OnDragUpdate()
 	SetAngle(math.deg(math.atan2(cy - my, cx - mx)))
 end
 
-local function FillTooltip(tooltip)
+local function FillTooltip(tooltip, compartment)
 	tooltip:AddLine(ns.NAME)
-	tooltip:AddLine(L["Left-click: the collection"], 0.5, 0.5, 0.5)
-	tooltip:AddLine(L["Right-click: each addon's window and options"], 0.5, 0.5, 0.5)
+	if compartment then
+		tooltip:AddLine(L["Left-click: the collection"], 0.5, 0.5, 0.5)
+	else
+		tooltip:AddLine(L["Left-click: the collection's addons"], 0.5, 0.5, 0.5)
+	end
+	tooltip:AddLine(L["Right-click: options"], 0.5, 0.5, 0.5)
 end
 
-function Minimap_.OpenMenu(owner)
-	if not (MenuUtil and MenuUtil.CreateContextMenu) then
-		ns.Panel.Toggle()
+--------------------------------------------------------------------------------
+-- The bar (as MinimapButtonButton does): left-click on the button opens a row
+-- of icons beside it, one per addon of the collection that is running. Left-
+-- click on an icon opens the addon, right-click its options (its window when it
+-- has no options page). The bar grows towards the middle of the screen and
+-- closes after a click, on Escape, or with another click on the button.
+--------------------------------------------------------------------------------
+
+local BAR_ICON, BAR_GAP, BAR_PAD = 28, 5, 7
+local bar
+local barIcons = {}
+
+local function IconTooltip(self)
+	local entry = self.entry
+	GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+	GameTooltip:AddLine(entry.title, 1, 1, 1)
+	if entry.what and entry.what ~= "" then GameTooltip:AddLine(entry.what, nil, nil, nil, true) end
+	if entry.open ~= nil then GameTooltip:AddLine(L["Left-click: open"], 0.5, 0.5, 0.5) end
+	if entry.options ~= nil then GameTooltip:AddLine(L["Right-click: options"], 0.5, 0.5, 0.5) end
+	GameTooltip:Show()
+end
+
+local function BarIcon(i)
+	if barIcons[i] then return barIcons[i] end
+	local b = CreateFrame("Button", nil, bar)
+	b:SetSize(BAR_ICON, BAR_ICON)
+	b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+	b.Icon = b:CreateTexture(nil, "ARTWORK")
+	b.Icon:SetAllPoints()
+	b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+	b:SetScript("OnClick", function(self, mouse)
+		GameTooltip:Hide()
+		bar:Hide()
+		Collection.Do(mouse == "RightButton" and "Options" or "Open", self.entry)
+	end)
+	b:SetScript("OnEnter", IconTooltip)
+	b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	barIcons[i] = b
+	return b
+end
+
+local function BuildBar()
+	local template = BackdropTemplateMixin and "BackdropTemplate" or nil
+	bar = CreateFrame("Frame", "ZulsToolkitMinimapBar", UIParent, template)
+	bar:SetFrameStrata("HIGH")
+	bar:SetHeight(BAR_ICON + BAR_PAD * 2)
+	bar:EnableMouse(true) -- clicks between the icons don't fall through to the world
+	if bar.SetBackdrop then
+		bar:SetBackdrop({
+			bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
+			edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+			tile = true, tileSize = 16, edgeSize = 12,
+			insets = { left = 3, right = 3, top = 3, bottom = 3 },
+		})
+		bar:SetBackdropColor(0, 0, 0, 0.85)
+		bar:SetBackdropBorderColor(0.6, 0.6, 0.6)
+	end
+	bar:Hide()
+	tinsert(UISpecialFrames, "ZulsToolkitMinimapBar") -- Escape closes it
+end
+
+-- the addons on the bar: the ones running now
+local function BarEntries()
+	local list = {}
+	for _, entry in ipairs(Collection) do
+		if Collection.State(entry).loaded and (entry.open ~= nil or entry.options ~= nil) then
+			table.insert(list, entry)
+		end
+	end
+	return list
+end
+
+function Minimap_.ToggleBar()
+	if not button then return end
+	if bar and bar:IsShown() then
+		bar:Hide()
 		return
 	end
-	MenuUtil.CreateContextMenu(owner, function(_, root)
-		root:CreateTitle(ns.NAME)
-		for _, entry in ipairs(Collection) do
-			if Collection.State(entry).loaded then
-				if entry.open ~= nil and entry.options ~= nil then
-					local sub = root:CreateButton(entry.title)
-					sub:CreateButton(L["Open"], function() Collection.Do("Open", entry) end)
-					sub:CreateButton(L["Options"], function() Collection.Do("Options", entry) end)
-				else
-					root:CreateButton(entry.title, function() Collection.Do("Open", entry) end)
-				end
-			end
-		end
-		root:CreateDivider()
-		root:CreateButton(L["The collection"], function() ns.Panel.Toggle() end)
-		root:CreateButton(SETTINGS or L["Options..."], function() ns.Options.Open() end)
-		root:CreateButton(L["Hide minimap button"], function() Minimap_.SetShown(false) end)
-	end)
+	local entries = BarEntries()
+	if #entries == 0 then
+		ns.Print(L["None of the collection's addons is on: /zul shows the collection."])
+		return
+	end
+	if not bar then BuildBar() end
+	for i, entry in ipairs(entries) do
+		local b = BarIcon(i)
+		b.entry = entry
+		b.Icon:SetTexture(Collection.Icon(entry))
+		b:ClearAllPoints()
+		b:SetPoint("LEFT", bar, "LEFT", BAR_PAD + (i - 1) * (BAR_ICON + BAR_GAP), 0)
+		b:Show()
+	end
+	for i = #entries + 1, #barIcons do barIcons[i]:Hide() end
+	bar:SetWidth(BAR_PAD * 2 + #entries * BAR_ICON + (#entries - 1) * BAR_GAP)
+	-- towards the middle of the screen: on the right half of the screen, to the button's left
+	bar:ClearAllPoints()
+	local x = button:GetCenter()
+	if x and x > (UIParent:GetWidth() / 2) then
+		bar:SetPoint("RIGHT", button, "LEFT", -2, -1)
+	else
+		bar:SetPoint("LEFT", button, "RIGHT", 2, -1)
+	end
+	bar:Show()
+end
+
+function Minimap_.BarShown()
+	return bar ~= nil and bar:IsShown()
 end
 
 local function Build()
@@ -99,10 +188,16 @@ local function Build()
 
 	button:SetScript("OnClick", function(self, mouse)
 		GameTooltip:Hide()
-		if mouse == "RightButton" then Minimap_.OpenMenu(self) else ns.Panel.Toggle() end
+		if mouse == "RightButton" then
+			if bar then bar:Hide() end
+			ns.Options.Open()
+		else
+			Minimap_.ToggleBar()
+		end
 	end)
 	button:SetScript("OnDragStart", function(self)
 		GameTooltip:Hide()
+		if bar then bar:Hide() end
 		self:SetScript("OnUpdate", OnDragUpdate)
 	end)
 	button:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) end)
@@ -123,6 +218,7 @@ function Minimap_.SetShown(show, quiet)
 	ns.db.minimapHidden = not show
 	if show and not button then Build() end
 	if button then button:SetShown(show) end
+	if not show and bar then bar:Hide() end
 	if not show and not quiet then ns.Print(L["Minimap button hidden. /zul minimap brings it back."]) end
 end
 
@@ -200,9 +296,10 @@ end)
 -- The game's AddOns menu (named in the .toc)
 --------------------------------------------------------------------------------
 
-function ZulsToolkit_OnAddonCompartmentClick(_, mouse, menuButton)
+-- a menu entry has no room for the bar: left-click opens the collection's window
+function ZulsToolkit_OnAddonCompartmentClick(_, mouse)
 	if mouse == "RightButton" then
-		Minimap_.OpenMenu(menuButton or UIParent)
+		ns.Options.Open()
 	else
 		ns.Panel.Toggle()
 	end
@@ -210,7 +307,7 @@ end
 
 function ZulsToolkit_OnAddonCompartmentEnter(_, owner)
 	GameTooltip:SetOwner(owner, "ANCHOR_LEFT")
-	FillTooltip(GameTooltip)
+	FillTooltip(GameTooltip, true)
 	GameTooltip:Show()
 end
 
