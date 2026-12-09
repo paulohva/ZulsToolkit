@@ -2,6 +2,10 @@
 
 All notable changes to Zul's Toolkit are listed here.
 
+## 1.2.1
+
+- Small internal improvements.
+
 ## 1.2.0
 
 - An addon of the collection that isn't installed shows dimmed in the window, with its own icon and
