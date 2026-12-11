@@ -136,20 +136,24 @@ function Minimap_.ToggleBar()
 		return
 	end
 	if not bar then BuildBar() end
+	local x = BAR_PAD
 	for i, entry in ipairs(entries) do
+		-- other authors' addons after the collection's, a little apart
+		if i > 1 and entry.external and not entries[i - 1].external then x = x + BAR_GAP * 2 end
 		local b = BarIcon(i)
 		b.entry = entry
 		b.Icon:SetTexture(Collection.Icon(entry))
 		b:ClearAllPoints()
-		b:SetPoint("LEFT", bar, "LEFT", BAR_PAD + (i - 1) * (BAR_ICON + BAR_GAP), 0)
+		b:SetPoint("LEFT", bar, "LEFT", x, 0)
 		b:Show()
+		x = x + BAR_ICON + BAR_GAP
 	end
 	for i = #entries + 1, #barIcons do barIcons[i]:Hide() end
-	bar:SetWidth(BAR_PAD * 2 + #entries * BAR_ICON + (#entries - 1) * BAR_GAP)
+	bar:SetWidth(x - BAR_GAP + BAR_PAD)
 	-- towards the middle of the screen: on the right half of the screen, to the button's left
 	bar:ClearAllPoints()
-	local x = button:GetCenter()
-	if x and x > (UIParent:GetWidth() / 2) then
+	local centre = button:GetCenter()
+	if centre and centre > (UIParent:GetWidth() / 2) then
 		bar:SetPoint("RIGHT", button, "LEFT", -2, -1)
 	else
 		bar:SetPoint("LEFT", button, "RIGHT", 2, -1)
@@ -247,7 +251,18 @@ end
 
 local function ApplyGrouping()
 	local missing = false
-	for _, child in ipairs(Minimap_.ChildButtons()) do
+	local children = Minimap_.ChildButtons()
+	-- a button whose addon left the collection (another author's, unticked): back as it was
+	local current = {}
+	for _, child in ipairs(children) do if child.frame then current[child.frame] = true end end
+	for f, mouse in pairs(grouped) do
+		if not current[f] then
+			f:SetAlpha(1)
+			f:EnableMouse(mouse)
+			grouped[f] = nil
+		end
+	end
+	for _, child in ipairs(children) do
 		local f = child.frame
 		if not f then
 			missing = true
@@ -270,6 +285,12 @@ local function ApplyGrouping()
 		ticker:Cancel()
 		ticker = nil
 	end
+end
+
+-- the collection changed (another author's addon ticked or unticked in the options)
+function Minimap_.Regroup()
+	ApplyGrouping()
+	if bar and bar:IsShown() then bar:Hide() end
 end
 
 function Minimap_.SetGrouped(on)

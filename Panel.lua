@@ -152,6 +152,8 @@ function Panel.Refresh()
 		row:Show()
 		anyReload = anyReload or ns.AddOns.NeedsReload(state)
 	end
+	-- an addon taken out of the collection (another author's, unticked in the options): its row goes
+	for i = #Collection + 1, #rows do rows[i]:Hide() end
 
 	-- below the list: the reload button when something changes on /reload
 	local y = -4 - #Collection * ROW_HEIGHT - 6

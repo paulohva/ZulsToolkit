@@ -15,6 +15,10 @@
 --   what     : one line about it
 --   unlisted : not published yet: in the lists only when it's installed, with its line
 --              (Notes) and icon (IconTexture) from its own .toc
+--   external : another author's addon the toolkit knows how to open: never mentioned
+--              while it isn't installed; installed, it's offered in the options ("Other
+--              addons") and joins the collection only when ticked there. Line and icon
+--              from its own .toc, as unlisted ones.
 --------------------------------------------------------------------------------
 
 local _, ns = ...
@@ -85,23 +89,72 @@ local Collection = {
 		minimap = { "GoldGuideMinimapButton" },
 		unlisted = true,
 	},
+
+	-- other authors' addons (see "external" above)
+	{
+		addon = "EasyRecipe",
+		title = "EasyRecipe",
+		short = "ezr",
+		command = "/ezr",
+		slash = "EASYRECIPE",
+		open = "book",
+		options = "config",
+		minimap = { "LibDBIcon10_EasyRecipe" }, -- its LibDBIcon button
+		external = true,
+	},
 }
 ns.Collection = Collection
 
--- an unlisted addon that isn't installed isn't in the collection at all
+-- the other authors' addons that are installed, in this order: in the collection only when chosen
+Collection.External = {}
+
+-- an unlisted or external addon that isn't installed isn't anywhere at all;
+-- an external one waits in Collection.External until it's chosen (on login)
 for i = #Collection, 1, -1 do
 	local entry = Collection[i]
-	if entry.unlisted then
-		if ns.AddOns.Exists(entry.addon) then
-			entry.what = ns.AddOns.Metadata(entry.addon, "Notes") or ""
-		else
-			table.remove(Collection, i)
-		end
+	if entry.unlisted or entry.external then
+		local installed = ns.AddOns.Exists(entry.addon)
+		if installed then entry.what = ns.AddOns.Metadata(entry.addon, "Notes") or "" end
+		if entry.external or not installed then table.remove(Collection, i) end
+		if entry.external and installed then table.insert(Collection.External, 1, entry) end
 	end
 end
 
 local byShort = {}
-for _, entry in ipairs(Collection) do byShort[entry.short] = entry end
+local function Reindex()
+	for short in pairs(byShort) do byShort[short] = nil end
+	for _, entry in ipairs(Collection) do byShort[entry.short] = entry end
+end
+Reindex()
+
+function Collection.IsChosen(entry)
+	return ns.db and ns.db.external and ns.db.external[entry.addon] and true or false
+end
+
+-- an external addon in or out of the collection (the options' "Other addons")
+function Collection.SetExternal(entry, on)
+	ns.db.external = ns.db.external or {}
+	ns.db.external[entry.addon] = on and true or nil
+	local at
+	for i, e in ipairs(Collection) do if e == entry then at = i end end
+	if on and not at then
+		table.insert(Collection, entry)
+	elseif not on and at then
+		table.remove(Collection, at)
+	end
+	Reindex()
+	if ns.Minimap and ns.Minimap.Regroup then ns.Minimap.Regroup() end
+	if ns.Panel then ns.Panel.Refresh() end
+end
+
+-- after the saved data is read (Core's login listener runs first): the chosen ones join
+ns.Listen("LOGIN", function()
+	ns.db.external = ns.db.external or {}
+	for _, entry in ipairs(Collection.External) do
+		if ns.db.external[entry.addon] then table.insert(Collection, entry) end
+	end
+	Reindex()
+end)
 
 function Collection.Find(short)
 	return short and byShort[short:lower()]
@@ -115,7 +168,7 @@ end
 -- the addon's Media/Icon.tga): shown whether it's installed or not, and still there when its
 -- folder goes away with the game open. When an addon's icon changes, copy it here too.
 function Collection.Icon(entry)
-	if entry.unlisted then
+	if entry.unlisted or entry.external then
 		return ns.AddOns.Metadata(entry.addon, "IconTexture") or "Interface\\Icons\\INV_Misc_QuestionMark"
 	end
 	return "Interface\\AddOns\\ZulsToolkit\\Media\\Collection\\" .. entry.addon

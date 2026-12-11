@@ -2,6 +2,13 @@
 
 All notable changes to Zul's Toolkit are listed here.
 
+## 1.4.0
+
+- Other addons: some addons by other authors can join the toolkit, each one chosen in the options
+  (Other addons, shown only when one of them is installed). A chosen one is in the minimap bar
+  (after the collection's addons) and the collection's window, its minimap button is grouped with
+  the others, and `/zul <its command>` works. The first one: EasyRecipe (`/zul ezr`).
+
 ## 1.3.1
 
 - Same as 1.3.0: published again, the 1.3.0 file didn't go through on CurseForge.
