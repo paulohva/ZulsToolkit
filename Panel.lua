@@ -136,7 +136,7 @@ function Panel.Refresh()
 		row:ClearAllPoints()
 		row:SetPoint("TOPLEFT", inset, "TOPLEFT", 6, -4 - (i - 1) * ROW_HEIGHT)
 		row:SetPoint("RIGHT", inset, "RIGHT", -6, 0)
-		row.Icon:SetTexture(Collection.Icon(entry))
+		Collection.SetIcon(row.Icon, entry)
 		row.Icon:SetDesaturated(not state.loaded)
 		-- not installed: the whole row dimmed, the notice instead of the buttons
 		row:SetAlpha(state.exists and 1 or 0.6)
@@ -152,6 +152,8 @@ function Panel.Refresh()
 		row:Show()
 		anyReload = anyReload or ns.AddOns.NeedsReload(state)
 	end
+	-- an addon taken out of the collection (another author's, unticked in the options): its row goes
+	for i = #Collection + 1, #rows do rows[i]:Hide() end
 
 	-- below the list: the reload button when something changes on /reload
 	local y = -4 - #Collection * ROW_HEIGHT - 6

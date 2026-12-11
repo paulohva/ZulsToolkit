@@ -60,7 +60,7 @@ end
 --------------------------------------------------------------------------------
 
 -- sizes in pixels: each icon, the space between icons, the margin inside the bar's border
-local BAR_ICON, BAR_GAP, BAR_PAD = 28, 5, 7
+local BAR_ICON, BAR_GAP, BAR_PAD = 28, 7, 10
 local bar
 local barIcons = {}
 
@@ -81,6 +81,13 @@ local function BarIcon(i)
 	b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 	b.Icon = b:CreateTexture(nil, "ARTWORK")
 	b.Icon:SetAllPoints()
+	-- an action bar button's look: its frame around the icon (64 px for a 36 px button),
+	-- pressed and highlighted like one
+	local frame = b:CreateTexture(nil, "OVERLAY")
+	frame:SetTexture("Interface\\Buttons\\UI-Quickslot2")
+	frame:SetSize(BAR_ICON * 64 / 36, BAR_ICON * 64 / 36)
+	frame:SetPoint("CENTER", b, "CENTER", 0, 0)
+	b:SetPushedTexture("Interface\\Buttons\\UI-Quickslot-Depress")
 	b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
 	b:SetScript("OnClick", function(self, mouse)
 		GameTooltip:Hide()
@@ -136,20 +143,22 @@ function Minimap_.ToggleBar()
 		return
 	end
 	if not bar then BuildBar() end
+	local x = BAR_PAD
 	for i, entry in ipairs(entries) do
 		local b = BarIcon(i)
 		b.entry = entry
-		b.Icon:SetTexture(Collection.Icon(entry))
+		Collection.SetIcon(b.Icon, entry)
 		b:ClearAllPoints()
-		b:SetPoint("LEFT", bar, "LEFT", BAR_PAD + (i - 1) * (BAR_ICON + BAR_GAP), 0)
+		b:SetPoint("LEFT", bar, "LEFT", x, 0)
 		b:Show()
+		x = x + BAR_ICON + BAR_GAP
 	end
 	for i = #entries + 1, #barIcons do barIcons[i]:Hide() end
-	bar:SetWidth(BAR_PAD * 2 + #entries * BAR_ICON + (#entries - 1) * BAR_GAP)
+	bar:SetWidth(x - BAR_GAP + BAR_PAD)
 	-- towards the middle of the screen: on the right half of the screen, to the button's left
 	bar:ClearAllPoints()
-	local x = button:GetCenter()
-	if x and x > (UIParent:GetWidth() / 2) then
+	local centre = button:GetCenter()
+	if centre and centre > (UIParent:GetWidth() / 2) then
 		bar:SetPoint("RIGHT", button, "LEFT", -2, -1)
 	else
 		bar:SetPoint("LEFT", button, "RIGHT", 2, -1)
@@ -247,7 +256,18 @@ end
 
 local function ApplyGrouping()
 	local missing = false
-	for _, child in ipairs(Minimap_.ChildButtons()) do
+	local children = Minimap_.ChildButtons()
+	-- a button whose addon left the collection (another author's, unticked): back as it was
+	local current = {}
+	for _, child in ipairs(children) do if child.frame then current[child.frame] = true end end
+	for f, mouse in pairs(grouped) do
+		if not current[f] then
+			f:SetAlpha(1)
+			f:EnableMouse(mouse)
+			grouped[f] = nil
+		end
+	end
+	for _, child in ipairs(children) do
 		local f = child.frame
 		if not f then
 			missing = true
@@ -270,6 +290,12 @@ local function ApplyGrouping()
 		ticker:Cancel()
 		ticker = nil
 	end
+end
+
+-- the collection changed (another author's addon ticked or unticked in the options)
+function Minimap_.Regroup()
+	ApplyGrouping()
+	if bar and bar:IsShown() then bar:Hide() end
 end
 
 function Minimap_.SetGrouped(on)

@@ -62,6 +62,13 @@ local function Diag()
 			entry.command, Yes(SlashCmdList and type(SlashCmdList[entry.slash]) == "function")))
 	end
 
+	if #Collection.External > 0 then
+		print(YELLOW .. "Other addons|r")
+		for _, entry in ipairs(Collection.External) do
+			print(("  %s: chosen %s"):format(entry.addon, Yes(Collection.IsChosen(entry))))
+		end
+	end
+
 	print(YELLOW .. "Minimap|r")
 	print(("  own button: %s, grouping: %s"):format(Yes(ns.Minimap.IsShown()), Yes(ns.db.groupButtons)))
 	for _, child in ipairs(ns.Minimap.ChildButtons()) do

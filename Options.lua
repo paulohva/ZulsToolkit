@@ -1,7 +1,8 @@
 --------------------------------------------------------------------------------
 -- Options > AddOns > Zul's Toolkit: the minimap button, grouping the
--- collection's minimap buttons, and a button to the window of each installed
--- addon that has no options page (DemonGrimoire, Refine).
+-- collection's minimap buttons, the other authors' addons to bring in (only the
+-- supported ones that are installed), and a button to the window of each
+-- installed addon that has no options page (DemonGrimoire, Refine).
 --
 -- The category is made as this file loads and shared as the global
 -- ZulsToolkit_SettingsCategory: the collection's addons that have options put
@@ -73,6 +74,17 @@ local function Build()
 		L["Hides the minimap buttons of the collection's addons (ForeverSurvivalBuffs and GoldGuide have one): the toolkit's bar opens them all. Their own settings don't change: untick this and their buttons come back."],
 		false,
 		function() return db.groupButtons end, function(value) ns.Minimap.SetGrouped(value) end)
+
+	-- other authors' addons the toolkit supports, only those installed: each one chosen by hand
+	if #Collection.External > 0 then
+		Try(AddHeader, layout, L["Other addons"])
+		for _, entry in ipairs(Collection.External) do
+			Try(AddCheckbox, "external_" .. entry.addon, L["Show %s in the toolkit"]:format(entry.title),
+				L["%s isn't part of Zul's Toolkit: ticked, it's in the minimap bar and the collection's window, and its minimap button is grouped with the others."]:format(entry.title),
+				false,
+				function() return Collection.IsChosen(entry) end, function(value) Collection.SetExternal(entry, value) end)
+		end
+	end
 
 	-- the installed addons without an options page (the others are pages under this one)
 	local any = false

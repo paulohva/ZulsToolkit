@@ -29,6 +29,10 @@ install the toolkit. Each one is still its own addon and works without the toolk
   **group the collection's minimap buttons** (their buttons turn invisible and the toolkit's bar
   opens them all; their own settings don't change, so unticking it brings them back), and a button
   to the DemonGrimoire and Refine windows.
+- **Other addons**: some addons by other authors can join the toolkit, each chosen by hand under
+  Options > AddOns > Zul's Toolkit > Other addons (shown only when one of them is installed). A
+  chosen one is in the minimap bar and the collection's window, and its minimap button is grouped
+  with the others. Supported for now: EasyRecipe.
 - **The collection's options in one place**: Turn-in Totals, Keep Tracking and ForeverSurvivalBuffs
   (from their versions with Zul's Toolkit support) put their options pages under Options > AddOns >
   Zul's Toolkit. Without the toolkit, each keeps its own page as before.

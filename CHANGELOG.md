@@ -2,6 +2,15 @@
 
 All notable changes to Zul's Toolkit are listed here.
 
+## 1.4.0
+
+- Other addons: some addons by other authors can join the toolkit, each one chosen in the options
+  (Other addons, shown only when one of them is installed). A chosen one is in the minimap bar
+  (after the collection's addons) and the collection's window, its minimap button is grouped with
+  the others, and `/zul <its command>` works. The first one: EasyRecipe (`/zul ezr`).
+- The minimap bar: a little more room around and between the icons, and the game's own icons
+  (GoldGuide's, EasyRecipe's) without the border drawn in them, lined up with the others.
+
 ## 1.3.1
 
 - Same as 1.3.0: published again, the 1.3.0 file didn't go through on CurseForge.
