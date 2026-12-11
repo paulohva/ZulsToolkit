@@ -174,6 +174,19 @@ function Collection.Icon(entry)
 	return "Interface\\AddOns\\ZulsToolkit\\Media\\Collection\\" .. entry.addon
 end
 
+-- puts the addon's icon on a texture. The game's own icons (Interface\Icons, or a file ID)
+-- have a dark border drawn in: cut off, so they line up with the collection's, painted to the edge.
+function Collection.SetIcon(texture, entry)
+	local icon = Collection.Icon(entry)
+	texture:SetTexture(icon)
+	local gameIcon = type(icon) == "number" or (type(icon) == "string" and icon:lower():find("^interface[\\/]icons[\\/]") ~= nil)
+	if gameIcon then
+		texture:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+	else
+		texture:SetTexCoord(0, 1, 0, 1)
+	end
+end
+
 function Collection.State(entry)
 	return ns.AddOns.State(entry.addon)
 end

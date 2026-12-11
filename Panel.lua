@@ -136,7 +136,7 @@ function Panel.Refresh()
 		row:ClearAllPoints()
 		row:SetPoint("TOPLEFT", inset, "TOPLEFT", 6, -4 - (i - 1) * ROW_HEIGHT)
 		row:SetPoint("RIGHT", inset, "RIGHT", -6, 0)
-		row.Icon:SetTexture(Collection.Icon(entry))
+		Collection.SetIcon(row.Icon, entry)
 		row.Icon:SetDesaturated(not state.loaded)
 		-- not installed: the whole row dimmed, the notice instead of the buttons
 		row:SetAlpha(state.exists and 1 or 0.6)

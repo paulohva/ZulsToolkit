@@ -60,7 +60,7 @@ end
 --------------------------------------------------------------------------------
 
 -- sizes in pixels: each icon, the space between icons, the margin inside the bar's border
-local BAR_ICON, BAR_GAP, BAR_PAD = 28, 5, 7
+local BAR_ICON, BAR_GAP, BAR_PAD = 28, 7, 10
 local bar
 local barIcons = {}
 
@@ -81,6 +81,13 @@ local function BarIcon(i)
 	b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 	b.Icon = b:CreateTexture(nil, "ARTWORK")
 	b.Icon:SetAllPoints()
+	-- an action bar button's look: its frame around the icon (64 px for a 36 px button),
+	-- pressed and highlighted like one
+	local frame = b:CreateTexture(nil, "OVERLAY")
+	frame:SetTexture("Interface\\Buttons\\UI-Quickslot2")
+	frame:SetSize(BAR_ICON * 64 / 36, BAR_ICON * 64 / 36)
+	frame:SetPoint("CENTER", b, "CENTER", 0, 0)
+	b:SetPushedTexture("Interface\\Buttons\\UI-Quickslot-Depress")
 	b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
 	b:SetScript("OnClick", function(self, mouse)
 		GameTooltip:Hide()
@@ -138,11 +145,9 @@ function Minimap_.ToggleBar()
 	if not bar then BuildBar() end
 	local x = BAR_PAD
 	for i, entry in ipairs(entries) do
-		-- other authors' addons after the collection's, a little apart
-		if i > 1 and entry.external and not entries[i - 1].external then x = x + BAR_GAP * 2 end
 		local b = BarIcon(i)
 		b.entry = entry
-		b.Icon:SetTexture(Collection.Icon(entry))
+		Collection.SetIcon(b.Icon, entry)
 		b:ClearAllPoints()
 		b:SetPoint("LEFT", bar, "LEFT", x, 0)
 		b:Show()
