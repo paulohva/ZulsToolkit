@@ -71,8 +71,8 @@ local function Build()
 		L["Left-click opens a bar with the collection's addons (left-click on one opens it, right-click its options); right-click opens these options."], true,
 		function() return not db.minimapHidden end, function(value) ns.Minimap.SetShown(value, true) end)
 	Try(AddCheckbox, "groupButtons", L["Group the collection's minimap buttons"],
-		L["Hides the minimap buttons of the collection's addons (ForeverSurvivalBuffs and GoldGuide have one): the toolkit's bar opens them all. Their own settings don't change: untick this and their buttons come back."],
-		false,
+		L["Hides the minimap buttons of the collection's addons: the toolkit's bar opens them all. On by default. Their own settings don't change: untick this and their buttons come back."],
+		true,
 		function() return db.groupButtons end, function(value) ns.Minimap.SetGrouped(value) end)
 
 	-- other authors' addons the toolkit supports, only those installed: each one chosen by hand

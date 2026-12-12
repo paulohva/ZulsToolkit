@@ -66,7 +66,7 @@ end)
 local DEFAULTS = {
 	minimapHidden = false,
 	minimapAngle = 200,
-	groupButtons = false,
+	groupButtons = true,
 }
 
 -- first of the PLAYER_LOGIN listeners: the files after this one listen later
@@ -75,6 +75,12 @@ ns.Listen("LOGIN", function()
 	ns.db = ZulsToolkitDB
 	for key, value in pairs(DEFAULTS) do
 		if ns.db[key] == nil then ns.db[key] = value end
+	end
+	-- grouping was off by default before 1.4.2 (saved as false, never chosen): on once, unless the
+	-- toolkit's own button is hidden (then the bar is out of reach); ticked off later, it stays off
+	if not ns.db.groupDefaultOn then
+		ns.db.groupDefaultOn = true
+		if not ns.db.minimapHidden then ns.db.groupButtons = true end
 	end
 end)
 
