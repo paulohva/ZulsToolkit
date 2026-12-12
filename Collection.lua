@@ -89,6 +89,16 @@ local Collection = {
 		minimap = { "GoldGuideMinimapButton" },
 		unlisted = true,
 	},
+	{
+		addon = "GearGuide",
+		title = "GearGuide",
+		short = "gearguide",
+		command = "/gearguide",
+		slash = "GEARGUIDE",
+		open = "",
+		minimap = { "GearGuideMinimapButton" },
+		unlisted = true,
+	},
 
 	-- other authors' addons (see "external" above)
 	{

@@ -7,7 +7,6 @@
 ## X-License: MIT
 ## X-Website: https://github.com/paulohva/ZulsToolkit
 ## X-Curse-Project-ID: 1857154
-## Category: Zul's Toolkit
 ## SavedVariables: ZulsToolkitDB
 ## IconTexture: Interface\AddOns\ZulsToolkit\Media\Icon
 ## AddonCompartmentFunc: ZulsToolkit_OnAddonCompartmentClick
