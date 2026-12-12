@@ -5,6 +5,8 @@ All notable changes to Zul's Toolkit are listed here.
 ## 1.4.1
 
 - Small internal improvements.
+- In the game's AddOns list, Zul's Toolkit is at the top level (no category), with the collection's
+  addons inside it from their next versions, as Spoken's modules are.
 
 ## 1.4.0
 
