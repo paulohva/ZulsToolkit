@@ -26,7 +26,7 @@ install the toolkit. Each one is still its own addon and works without the toolk
   the toolkit's options. Drag it around the minimap. In the game's AddOns menu by the minimap,
   left-click opens the collection's window.
 - **Options** (Options > AddOns > Zul's Toolkit, or `/zul options`): show the minimap button,
-  **group the collection's minimap buttons** (their buttons turn invisible and the toolkit's bar
+  **group the collection's minimap buttons** (on by default: their buttons turn invisible and the toolkit's bar
   opens them all; their own settings don't change, so unticking it brings them back), and a button
   to the DemonGrimoire and Refine windows.
 - **Other addons**: some addons by other authors can join the toolkit, each chosen by hand under

@@ -2,6 +2,12 @@
 
 All notable changes to Zul's Toolkit are listed here.
 
+## 1.4.2
+
+- The collection's minimap buttons are grouped by default: with the toolkit installed, only its
+  button stays on the minimap and its bar opens the addons. It is turned on once for everyone
+  (unless the toolkit's own button is hidden); unticked in the options, it stays off.
+
 ## 1.4.1
 
 - Small internal improvements.
