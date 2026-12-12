@@ -2,6 +2,10 @@
 
 All notable changes to Zul's Toolkit are listed here.
 
+## 1.4.1
+
+- Small internal improvements.
+
 ## 1.4.0
 
 - Other addons: some addons by other authors can join the toolkit, each one chosen in the options
