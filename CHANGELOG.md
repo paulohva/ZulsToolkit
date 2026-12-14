@@ -2,6 +2,10 @@
 
 All notable changes to Zul's Toolkit are listed here.
 
+## 1.4.3
+
+- Small internal improvements.
+
 ## 1.4.2
 
 - The collection's minimap buttons are grouped by default: with the toolkit installed, only its
