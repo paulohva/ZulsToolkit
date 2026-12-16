@@ -96,6 +96,7 @@ local Collection = {
 		command = "/wellgeared",
 		slash = "WELLGEARED",
 		open = "",
+		options = "options",
 		minimap = { "WellGearedMinimapButton" },
 		unlisted = true,
 	},
